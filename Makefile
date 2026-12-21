@@ -1,6 +1,6 @@
-SSH_HOST=v22022051724191318.quicksrv.de
+SSH_HOST=v22025101724387478.ultrasrv.de
 SSH_PORT=2223
-SSH_USER=danilo
+SSH_USER=root
 SSH_TARGET_DIR=/srv/www/airspaces/
 
 help:
