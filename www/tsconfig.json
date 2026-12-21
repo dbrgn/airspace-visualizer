@@ -2,7 +2,8 @@
     "compilerOptions": {
         "target": "es2015",
         "module": "esnext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
+        "strict": false,
         "noImplicitAny": true,
         "sourceMap": true,
         "removeComments": true
