@@ -32,7 +32,7 @@ pub fn process_openair(data: Uint8Array) -> JsValue {
     let airspaces = match parse(&mut cursor) {
         Ok(parsed) => parsed,
         Err(e) => {
-            error!("Could not parse airspace data: {}", e);
+            error!("Could not parse airspace data: {e}");
             return JsValue::NULL;
         }
     };
@@ -41,7 +41,7 @@ pub fn process_openair(data: Uint8Array) -> JsValue {
     match serde_wasm_bindgen::to_value(&airspaces) {
         Ok(val) => val,
         Err(e) => {
-            error!("Could not serialize airspaces: {}", e);
+            error!("Could not serialize airspaces: {e}");
             JsValue::NULL
         },
     }
