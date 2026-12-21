@@ -51,8 +51,8 @@ function highlightAirspace(airspace: Airspace): L.LeafletMouseEventHandlerFn {
             weight: highlightedWeight,
         });
 
-        name.innerText = airspace.name;
-        classification.innerText = `Class ${airspace.class}`;
+        name.innerText = airspace.name ?? 'Unnamed airspace';
+        classification.innerText = classificationText(airspace);
         bounds.innerText = `From ${altitudeToText(airspace.lowerBound)} to ${altitudeToText(airspace.upperBound)}`;
         airspaceinfo.classList.remove('hidden');
     };
@@ -90,46 +90,73 @@ function isArcSegment(segment: PolygonSegment): segment is ArcSegment {
 }
 
 /**
+ * Human readable labels for airspace types.
+ */
+const airspaceTypeLabels: Record<string, string> = {
+    'CTR': 'CTR',
+    'R': 'Restricted',
+    'Q': 'Danger',
+    'P': 'Prohibited',
+    'OFR': 'Overflight restriction',
+    'GSEC': 'Gliding sector',
+    'RMZ': 'Radio mandatory zone',
+    'TMZ': 'Transponder mandatory zone',
+};
+
+/**
+ * Return the type and/or class of the airspace as text.
+ */
+function classificationText(airspace: Airspace): string {
+    const classText = `Class ${airspace.class}`;
+    if (airspace.type === undefined) {
+        return classText;
+    }
+    const typeText = airspaceTypeLabels[airspace.type] ?? airspace.type;
+    if (airspace.class === 'UNC') {
+        return typeText;
+    }
+    return `${typeText}, ${classText}`;
+}
+
+/**
+ * Return the color of the airspace, based on its type or class.
+ */
+function airspaceColor(airspace: Airspace): string {
+    // Colors based on https://www.materialpalette.com/colors
+    switch (airspace.type) {
+        case 'CTR':
+            return '#f44336';  // Red
+        case 'R':
+            return '#ffc107';  // Amber
+        case 'Q':
+            return '#4caf50';  // Green
+        case 'P':
+        case 'OFR':
+            return '#ff5722';  // Deep Orange
+        case 'GSEC':
+            return '#607d8b';  // Blue Grey
+    }
+    switch (airspace.class) {
+        case 'A':
+            return '#2196f3';  // Blue
+        case 'B':
+            return '#00bcd4';  // Cyan
+        case 'C':
+            return '#3f51b5';  // Indigo
+        case 'D':
+            return '#9c27b0';  // Purple
+        case 'E':
+            return '#e91e63';  // Pink
+        default:
+            return 'grey';
+    }
+}
+
+/**
  * Add the airspace to the map.
  */
 function showAirspace(airspace: Airspace): L.Path {
-    // Colors based on https://www.materialpalette.com/colors
-    let color;
-    switch (airspace.class) {
-        case 'A':
-            color = '#2196f3';  // Blue
-            break;
-        case 'B':
-            color = '#00bcd4';  // Cyan
-            break;
-        case 'C':
-            color = '#3f51b5';  // Indigo
-            break;
-        case 'D':
-            color = '#9c27b0';  // Purple
-            break;
-        case 'E':
-            color = '#e91e63';  // Pink
-            break;
-        case 'CTR':
-            color = '#f44336';  // Red
-            break;
-        case 'Restricted':
-            color = '#ffc107';  // Amber
-            break;
-        case 'Danger':
-            color = '#4caf50';  // Green
-            break;
-        case 'Prohibited':
-        case 'GliderProhibited':
-            color = '#ff5722';  // Deep Orange
-            break;
-        case 'WaveWindow':
-            color = '#607d8b';  // Blue Grey
-            break;
-        default:
-            color = 'grey';
-    }
+    const color = airspaceColor(airspace);
     switch (airspace.geom.type) {
         case "Polygon":
             const polygon = L.polygon(

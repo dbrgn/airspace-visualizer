@@ -1,7 +1,7 @@
 SSH_HOST=v22025101724387478.ultrasrv.de
 SSH_PORT=2223
 SSH_USER=root
-SSH_TARGET_DIR=/srv/www/airspaces/
+SSH_TARGET_DIR=/var/lib/www/airspaces/
 
 help:
 	@echo "Usage: make <target>"
