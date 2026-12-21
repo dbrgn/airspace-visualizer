@@ -37,8 +37,11 @@ export interface Geometry {
 }
 
 export interface Airspace {
-    name: string,
-    class: 'A' | 'B' | 'C' | 'D' | 'E' | 'CTR' | 'Restricted' | 'Danger' | 'Prohibited' | 'GliderProhibited' | 'WaveWindow',
+    name?: string,
+    // ICAO class, 'UNC' (unclassified) or an unknown class token
+    class: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'UNC' | string,
+    // OpenAir v2 airspace type token (e.g. 'CTR', 'R', 'Q', 'P', 'TMA')
+    type?: string,
     lowerBound: Altitude,
     upperBound: Altitude,
     geom: Geometry,

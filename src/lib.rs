@@ -29,13 +29,21 @@ pub fn process_openair(data: Uint8Array) -> JsValue {
     // Process data
     info!("process_openair ({} bytes)", bytes.len());
     let mut cursor = Cursor::new(&bytes);
-    let airspaces = match parse(&mut cursor) {
+    let mut airspaces = match parse(&mut cursor).collect::<Result<Vec<_>, _>>() {
         Ok(parsed) => parsed,
         Err(e) => {
             error!("Could not parse airspace data: {e}");
             return JsValue::NULL;
         }
     };
+
+    // Move legacy `AC` types (e.g. `AC R` or `AC CTR`) into the airspace
+    // type, so that legacy and OpenAir v2 files are handled the same way
+    for airspace in &mut airspaces {
+        if let Err(e) = airspace.normalize_legacy_class() {
+            warn!("Could not normalize airspace class: {e}");
+        }
+    }
 
     // Serialize and return data
     match serde_wasm_bindgen::to_value(&airspaces) {
